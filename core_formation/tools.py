@@ -794,6 +794,12 @@ def radial_profile_projected(s, num, origin):
     return rprofs
 
 
+def normalized_net_force(rprf):
+    """Return the enclosed net force divided by Fgrv at the sampled radius."""
+    return (rprf.Fthm + rprf.Ftrb + rprf.Fcen + rprf.Fani
+            - rprf.Fgrv + rprf.Fmag) / rprf.Fgrv
+
+
 def lagrangian_property(s, cores):
     """Calculate Lagrangian properties of cores
 
@@ -890,6 +896,7 @@ def lagrangian_property(s, cores):
                                           Fcen=rprf.Fcen.to_numpy(),
                                           Fani=rprf.Fani.to_numpy(),
                                           Fgrv=rprf.Fgrv.to_numpy(),
+                                          Fnet=normalized_net_force(rprf).to_numpy(),
                                           ptot=rprf.ptot.to_numpy(),
                                           peq=rprf.peq.to_numpy()),
                               index = cores.index)

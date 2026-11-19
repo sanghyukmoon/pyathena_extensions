@@ -390,6 +390,14 @@ def collapse_history(s, cores, onset_definition, *, overwrite=False):
     else:
         cores['rcrit'] = tools.virial_radius(rprofs, onset_definition)
 
+    # The instantaneous critical radius can be measured even without an onset time.
+    radii = cores.rcrit[np.isfinite(cores.rcrit)]
+    cores['Fnet_within_rcrit'] = np.nan
+    if not radii.empty:
+        forces = rprofs[['Fthm', 'Ftrb', 'Fcen', 'Fani', 'Fgrv', 'Fmag']].sel(num=radii.index)
+        at_rcrit = forces.interp(r=xr.DataArray(radii.to_numpy(), dims='t'))
+        cores.loc[radii.index, 'Fnet_within_rcrit'] = tools.normalized_net_force(at_rcrit).to_numpy()
+
     # Find critical time
     ncrit, rcrit = tools.critical_time(s, cores)
     cores.attrs['numcrit'] = ncrit
@@ -437,12 +445,6 @@ def collapse_history(s, cores, onset_definition, *, overwrite=False):
         cores = cores.join(lprops)
         # Reattach attributes
         cores.attrs = attrs
-
-        # Net force
-        Fnet = cores.Fthm + cores.Ftrb + cores.Fcen + cores.Fani - cores.Fgrv
-        if s.mhd:
-            Fnet += cores.Fmag
-        cores['Fnet'] = Fnet / cores.Fgrv
 
     mcore = cores.attrs['mcore']
     rcore = cores.attrs['rcore']
