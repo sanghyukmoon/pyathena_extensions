@@ -452,7 +452,7 @@ def plot_lookback_profiles(
     line_kwargs=None,
     nres = 0,
     rcrit_from="virial_mass", fixed_form_factor=None,
-    criterion="net_force", require_small_std=None
+    criterion="net_force", require_small_std=False
 ):
     """Plot radial quantities by row and lookback times by column.
 

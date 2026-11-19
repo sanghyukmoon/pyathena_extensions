@@ -415,7 +415,7 @@ class LoadSim(LoadSimBase, hst.Hst, slc_prj.SliceProj,
             raise FileNotFoundError("partab or parbin not found")
 
     def select_cores(self, *, rcrit_from="virial_mass", fixed_form_factor=None,
-                     criterion="net_force", require_small_std=None):
+                     criterion="net_force", require_small_std=False):
         """Return a shallow copy of the pid-to-table dictionary for a definition.
 
         DataFrames are shared with self.cores_dict; changes to their contents
@@ -846,7 +846,7 @@ class LoadSimAll(object):
 
     def itercore(self, models=None, nres=8, *,
                  rcrit_from="virial_mass", fixed_form_factor=None,
-                 criterion="net_force", require_small_std=None, **kwargs):
+                 criterion="net_force", require_small_std=False, **kwargs):
         """Select once per simulation and yield (s, pid, cores, rprofs)."""
         if models is None:
             models = self.models

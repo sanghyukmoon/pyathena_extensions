@@ -1097,14 +1097,14 @@ def column_density(rcyl, frho, rmax):
 class CollapseOnsetDefinition:
     """Critical-radius and onset criteria used to select a core population.
 
-    Virial defaults use fixed form factors and the fnet standard-deviation
-    criterion. TES retains its historical net-force criterion without either
-    option. Omitted defaults are normalized so equivalent selections are equal.
+    Virial definitions use fixed form factors by default. Set require_small_std
+    to True to apply the fnet standard-deviation criterion to a virial onset.
+    TES uses the net-force criterion alone.
     """
     rcrit_from: str = "virial_mass"
     fixed_form_factor: bool | None = None
     criterion: str = "net_force"
-    require_small_std: bool | None = None
+    require_small_std: bool | None = False
 
     def __post_init__(self):
         if self.rcrit_from not in ("tes", "virial_mass", "virial_pressure"):
@@ -1123,7 +1123,7 @@ class CollapseOnsetDefinition:
         elif self.fixed_form_factor is None:
             object.__setattr__(self, "fixed_form_factor", True)
         if self.require_small_std is None:
-            object.__setattr__(self, "require_small_std", self.rcrit_from != "tes")
+            object.__setattr__(self, "require_small_std", False)
 
     def virial_ratio(self, rprofs):
         """Mass or pressure ratio for this critical-radius definition."""
