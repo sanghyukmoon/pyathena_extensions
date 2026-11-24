@@ -1104,7 +1104,7 @@ class CollapseOnsetDefinition:
     rcrit_from: str = "virial_mass"
     fixed_form_factor: bool | None = None
     criterion: str = "net_force"
-    require_small_std: bool | None = False
+    require_small_std: bool | None = None
 
     def __post_init__(self):
         if self.rcrit_from not in ("tes", "virial_mass", "virial_pressure"):
