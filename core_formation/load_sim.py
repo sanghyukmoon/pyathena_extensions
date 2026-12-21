@@ -171,10 +171,11 @@ class LoadSim(LoadSimBase, hst.Hst, slc_prj.SliceProj,
             TimingReader.__init__(self, self.basedir, self.problem_id)
 
             if self.athena_variant == 'athenak':
-                binaries = getattr(self.ff, 'nums_bin', {})
                 self.nums = self.ff.nums_rprof
-                self.nums_with_proj = self._available_epochs('proj', self.ff.nums_proj)
-                binary_nums = list(binaries.values())[0] if binaries else []
+                proj_nums = getattr(self.ff, 'nums_proj', [])
+                binaries = getattr(self.ff, 'nums_bin', {})
+                binary_nums = next(iter(binaries.values()), [])
+                self.nums_with_proj = self._available_epochs('proj', proj_nums)
                 self.nums_with_bin = self._available_epochs('bin', binary_nums)
 
             if np.any(np.diff(self.nums) != 1):
@@ -379,6 +380,8 @@ class LoadSim(LoadSimBase, hst.Hst, slc_prj.SliceProj,
 
     def _available_epochs(self, stream, native_nums):
         """List discovered shared epochs without requiring absent streams."""
+        if not native_nums:
+            return []
         available = set(native_nums)
         epochs = []
         for num in self.nums:
