@@ -68,6 +68,7 @@ class SpaceTimePlotter():
             vmin=vmin,
             vmax=vmax,
             cmap='cmr.watermelon',
+            label=r'$M_\mathrm{enc}/M_{\mathrm{max}}$'
         )
         # Critical ratio
         self.imshow(
@@ -80,7 +81,7 @@ class SpaceTimePlotter():
         )
         if size in ['medium', 'full']:
             self.imshow(
-                rprofs.menc / rprofs.mmax_fixed_a,
+                rprofs.menc / rprofs.mmax_all0,
                 axs['mass_ratio_fixed_a'],
                 vmin=vmin,
                 vmax=vmax,
@@ -141,7 +142,7 @@ class SpaceTimePlotter():
 
         if size == 'full':
             self.imshow(
-                rprofs.menc / rprofs.mmax_thm_fixed_a,
+                rprofs.menc / rprofs.mmax_thm0,
                 axs['mass_ratio_thm_fixed_a'],
                 vmin=vmin,
                 vmax=vmax,
@@ -150,7 +151,7 @@ class SpaceTimePlotter():
             )
 
             self.imshow(
-                rprofs.menc / rprofs.mmax_thm_trb_fixed_a,
+                rprofs.menc / rprofs.mmax_thm_trb0,
                 axs['mass_ratio_thm_trb_fixed_a'],
                 vmin=vmin,
                 vmax=vmax,
@@ -235,7 +236,7 @@ class SpaceTimePlotter():
                     pe.Stroke(linewidth=2, foreground='k'),
                     pe.Normal(),
                 ])
-                cs = (rprofs.menc/rprofs.mmax_all).plot.contour(
+                cs = (rprofs.menc/rprofs.mmax_all0).plot.contour(
                     ax=ax,
                     levels=[0.7, 0.8, 0.9, 1.0],
                     add_labels=False,
@@ -257,6 +258,8 @@ class SpaceTimePlotter():
             mdls_parent = models.mach10
         elif s.basedir in models.M10B2N1024.values():
             mdls_parent = models.M10B2N1024
+        else:
+            mdls_parent = {s.basename: s.basedir}
         sa = load_sim.LoadSimAll(mdls_parent, verbose=False)
         for mdl in mdls_parent:
             _s = sa.set_model(mdl)
@@ -920,7 +923,8 @@ def plot_core_evolution(s, cores, num, hw=0.1):
     (rprf.menc/rprf.mPhi).plot(label=r'$M_\mathrm{enc}/M_\Phi$', lw=1, c='tab:purple')
     (rprf.menc/rprf.mTES).plot(label=r'$M_\mathrm{enc}/M_\mathrm{TES}$', lw=1, c='tab:blue')
     plt.axhline(1.0, ls=':', color='tab:gray')
-    plt.xlim(0, 0.2)
+    plt.xscale('log')
+    plt.xlim(1e-3, 1e0)
     plt.ylim(0, 2)
     plt.title('')
     plt.xlabel(r'$r/L_{J,0}$')
