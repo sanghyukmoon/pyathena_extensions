@@ -835,7 +835,7 @@ def plot_core_evolution(s, cores, num, hw=0.1):
     if np.isfinite(core.sonic_radius):
         try:
             ts = tes.TES(pindex=core.pindex, rsonic=core.sonic_radius/r0)
-            xi = np.logspace(np.log10(ts._rfloor), np.log10(xi_max))
+            xi = np.geomspace(ts._rfloor, xi_max)
             for ax in axs['rho']:
                 ax.plot(xi*r0, core.center_density*ts.density(xi), ls='--', color='tab:purple', lw=1.5)
         except UserWarning:
@@ -843,7 +843,7 @@ def plot_core_evolution(s, cores, num, hw=0.1):
 
     # overplot critical BE
     ts = tes.TES()
-    xi = np.logspace(np.log10(ts._rfloor), np.log10(xi_max))
+    xi = np.geomspace(ts._rfloor, xi_max)
     for ax in axs['rho']:
         ax.plot(xi*r0, core.center_density*ts.density(xi), ls=':', color='tab:purple', lw=1)
         ax.set_xlabel(r'$r/L_{J,0}$')
@@ -991,14 +991,14 @@ def radial_profile_at_tcrit(s, cores, ax=None, lw=1.5):
     r0 = s.cs / np.sqrt(4*np.pi*s.gconst*core.center_density)
     try:
         ts = tes.TES(pindex=core.pindex, rsonic=core.sonic_radius/r0)
-        xi = np.logspace(np.log10(ts._rfloor), np.log10(rtes/r0))
+        xi = np.geomspace(ts._rfloor, rtes/r0)
         plt.plot(xi*r0/rtes, ts.density(xi), c='tab:red', lw=lw)
     except UserWarning:
         s.logger.warning(f"model {s.basename} pid {pid} has out-of-range pindex at tcrit")
 
     # Overplot critical BE
     ts = tes.TES()
-    xi = np.logspace(np.log10(ts._rfloor), np.log10(rtes/r0))
+    xi = np.geomspace(ts._rfloor, rtes/r0)
     plt.plot(xi*r0/rtes, ts.density(xi), c='tab:blue', lw=lw)
     plt.plot(ts.rcrit*r0/rtes, ts.density(ts.rcrit), c='tab:blue',
              marker=MarkerStyle('o', fillstyle='full'))
