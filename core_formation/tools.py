@@ -227,28 +227,26 @@ def critical_tes_property(s, rprf, core):
             ) / np.sqrt(3)
     res, _ = curve_fit(lambda r, a, b: a*np.log(r) + b, rds, np.log(vr/s.cs))
     pindex, intercept = res[0], res[1]
-    pmax = 0.999 # Apply ceiling to avoid unphysical pindex
-    if pindex >= pmax:
+    pmin = 0.01 # Apply floor to avoid unphysical pindex
+    pmax = 0.99 # Apply ceiling to avoid unphysical pindex
+    if pindex <= pmin:
+        res, _ = curve_fit(lambda r, b: pmin*np.log(r) + b, rds, np.log(vr/s.cs))
+        pindex, intercept = pmin, res[0]
+    elif pindex >= pmax:
         res, _ = curve_fit(lambda r, b: pmax*np.log(r) + b, rds, np.log(vr/s.cs))
         pindex, intercept = pmax, res[0]
+    # sonic radius
+    rs = np.exp(-intercept/pindex)
 
-    # Safety net; too small pindex leads to extremely small sonic radius,
-    # leading to unphysical results. Set all critical TES properties to NaN in this case.
-    if pindex <= 0.01:
-        rs = dcrit = rtes = mcrit = np.nan
-    else:
-        # sonic radius
-        rs = np.exp(-intercept/pindex)
-
-        # Find critical TES at the central density
-        xi_s = rs / r0
-        try:
-            ts = tes.TES(pindex=pindex, rsonic=xi_s)
-            dcrit = np.exp(ts.ucrit)
-            rtes = ts.rcrit*r0
-            mcrit = ts.mcrit*m0
-        except UserWarning:
-            dcrit = rtes = mcrit = np.nan
+    # Find critical TES at the central density
+    xi_s = rs / r0
+    try:
+        ts = tes.TES(pindex=pindex, rsonic=xi_s)
+        dcrit = np.exp(ts.ucrit)
+        rtes = ts.rcrit*r0
+        mcrit = ts.mcrit*m0
+    except UserWarning:
+        dcrit = rtes = mcrit = np.nan
 
     res = dict(center_density=rhoc,
                sonic_radius=rs, pindex=pindex,
